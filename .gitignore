@@ -9,3 +9,5 @@ api/.mail-outbox/
 # Photos sources (résidents, making-of) : non versionnées, seuls les aperçus WebP le sont
 assets/
 .claude/
+affiche/*.pdf
+affiche/*.png
