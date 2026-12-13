@@ -1,4 +1,4 @@
-# Précommande du calendrier 2027 — Closière du Cornet (emeis Villers-la-Ville)
+# Précommande du calendrier 2027 — Closière Cornet (emeis Villers-la-Ville)
 
 Plan de développement d'une application web autonome (lien dédié, non intégré au site emeis.be)
 permettant de précommander le calendrier 2027 « affiches de cinéma » réalisé avec les résidents.
@@ -60,7 +60,7 @@ permettant de précommander le calendrier 2027 « affiches de cinéma » réalis
    Les publier sur un site public nécessite le consentement (résident ou représentant). À vérifier
    avant mise en ligne des aperçus.
 8. **Utilisation de la marque emeis** — logo/nom sur un site hors du domaine emeis : obtenir l'accord
-   de la communication emeis (ou rester sobre : « Closière du Cornet » + lien vers le site officiel).
+   de la communication emeis (ou rester sobre : « Closière Cornet » + lien vers le site officiel).
 9. **Expéditeur e-mail fiable** — domaine d'envoi avec SPF/DKIM, sinon les confirmations finissent en spam.
 
 ### Recommandé (non bloquant)

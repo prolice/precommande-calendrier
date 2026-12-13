@@ -24,8 +24,8 @@ export const DEFAULT_SETTINGS: Settings = {
   priceNote:
     "Environ 10 € par calendrier. Le prix définitif dépendra du nombre de commandes et vous sera communiqué par e-mail.",
   pickupInfo:
-    "Le calendrier est à retirer et à payer sur place, à l'accueil de la Closière du Cornet à Villers-la-Ville. Nous vous préviendrons par e-mail dès qu'il sera disponible.",
-  contactInfo: "Pour toute question, adressez-vous à l'accueil de la Closière du Cornet.",
+    "Le calendrier est à retirer et à payer sur place, à l'accueil de la Closière Cornet à Villers-la-Ville. Nous vous préviendrons par e-mail dès qu'il sera disponible.",
+  contactInfo: "Pour toute question, adressez-vous à l'accueil de la Closière Cornet.",
   purgeAfter: null,
 };
 

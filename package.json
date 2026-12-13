@@ -2,7 +2,7 @@
   "name": "precommande-calendrier",
   "private": true,
   "version": "0.1.0",
-  "description": "Précommande du calendrier 2027 - Closière du Cornet",
+  "description": "Précommande du calendrier 2027 - Closière Cornet",
   "workspaces": ["app", "api"],
   "scripts": {
     "dev": "concurrently -k -n azurite,api,app,swa -c gray,blue,green,magenta \"npm:dev:azurite\" \"npm:dev:api\" \"npm:dev:app\" \"npm:dev:swa\"",

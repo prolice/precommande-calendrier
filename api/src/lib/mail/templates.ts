@@ -12,7 +12,7 @@ export interface MailOrder {
   comment?: string;
 }
 
-const SITE_NAME = "Calendrier 2027 de la Closière du Cornet";
+const SITE_NAME = "Calendrier 2027 de la Closière Cornet";
 
 export function escapeHtml(s: string): string {
   return s
@@ -110,7 +110,7 @@ ${recapTable(o, s)}
 <p>Vous pouvez consulter, modifier ou annuler votre précommande à tout moment grâce à votre lien personnel :</p>
 ${button(manageLink(token), "Voir ma précommande")}
 <p style="font-size:13px;color:#6b5a4a;font-family:Arial,Helvetica,sans-serif;">Ce lien est personnel : ne le transférez pas.</p>
-<p>Merci pour votre soutien aux résidents !<br>L'équipe de la Closière du Cornet</p>`,
+<p>Merci pour votre soutien aux résidents !<br>L'équipe de la Closière Cornet</p>`,
     clientFooter(token, s),
   );
   const text = `Bonjour ${o.firstName},
@@ -125,7 +125,7 @@ Voir / modifier / annuler ma précommande (lien personnel) :
 ${manageLink(token)}
 
 Merci pour votre soutien aux résidents !
-L'équipe de la Closière du Cornet
+L'équipe de la Closière Cornet
 
 ${clientFooterText(token, s)}`;
   return { to: o.email, subject, html, text };
@@ -140,8 +140,8 @@ export const clientMails = {
       s,
       token,
       `Votre précommande ${o.ref} est enregistrée`,
-      `<p>Nous avons bien reçu votre précommande du calendrier 2027 de la Closière du Cornet. Merci !</p>`,
-      "Nous avons bien reçu votre précommande du calendrier 2027 de la Closière du Cornet. Merci !",
+      `<p>Nous avons bien reçu votre précommande du calendrier 2027 de la Closière Cornet. Merci !</p>`,
+      "Nous avons bien reçu votre précommande du calendrier 2027 de la Closière Cornet. Merci !",
     ),
 
   updated: (o: MailOrder, s: Settings, token: string) =>
@@ -176,7 +176,7 @@ export const clientMails = {
 <p>Si vous changez d'avis, vous pouvez faire une nouvelle précommande sur <a href="${escapeHtml(config.publicBaseUrl)}" style="color:#7a1f1f;">${escapeHtml(config.publicBaseUrl)}</a> tant que les précommandes sont ouvertes.</p>
 <p>Vos données restent conservées jusqu'à la fin de l'opération, puis sont supprimées. Vous pouvez aussi les effacer dès maintenant :</p>
 ${button(eraseLink(token), "Effacer toutes mes données", "#5a4a3a")}
-<p>L'équipe de la Closière du Cornet</p>`,
+<p>L'équipe de la Closière Cornet</p>`,
       clientFooter(token, s),
     );
     const text = `Bonjour ${o.firstName},
@@ -185,7 +185,7 @@ Votre précommande ${o.ref} (${o.quantity} calendrier(s)) a bien été annulée.
 
 Si vous changez d'avis, vous pouvez faire une nouvelle précommande sur ${config.publicBaseUrl} tant que les précommandes sont ouvertes.
 
-L'équipe de la Closière du Cornet
+L'équipe de la Closière Cornet
 
 ${clientFooterText(token, s)}`;
     return { to: o.email, subject, html, text };
@@ -198,7 +198,7 @@ ${clientFooterText(token, s)}`;
       `<p>Bonjour ${escapeHtml(o.firstName)},</p>
 <p>Conformément à votre demande, toutes les données personnelles liées à la précommande <strong>${escapeHtml(o.ref)}</strong> ont été effacées de notre site. La précommande n'est plus active.</p>
 <p>Ce message est le dernier que vous recevrez de notre part concernant cette précommande.</p>
-<p>L'équipe de la Closière du Cornet</p>`,
+<p>L'équipe de la Closière Cornet</p>`,
     );
     const text = `Bonjour ${o.firstName},
 
@@ -206,7 +206,7 @@ Conformément à votre demande, toutes les données personnelles liées à la pr
 
 Ce message est le dernier que vous recevrez de notre part concernant cette précommande.
 
-L'équipe de la Closière du Cornet`;
+L'équipe de la Closière Cornet`;
     return { to: o.email, subject, html, text };
   },
 };

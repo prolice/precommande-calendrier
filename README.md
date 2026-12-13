@@ -1,4 +1,4 @@
-# Précommande du calendrier 2027 — Closière du Cornet
+# Précommande du calendrier 2027 — Closière Cornet
 
 Site autonome de précommande du calendrier 2027 (Azure Static Web Apps + Azure Functions + Table Storage).
 Voir [PLAN.md](PLAN.md) pour le cadrage complet.

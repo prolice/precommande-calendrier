@@ -1,4 +1,4 @@
-// Infrastructure de la précommande du calendrier — Closière du Cornet
+// Infrastructure de la précommande du calendrier — Closière Cornet
 // Déploiement : voir infra/deploy.sh (les paramètres applicatifs y sont définis, pas ici,
 // pour ne jamais écraser APP_SECRET qui chiffre les liens clients).
 
@@ -74,7 +74,7 @@ resource senderUsername 'Microsoft.Communication/emailServices/domains/senderUse
   name: 'DoNotReply'
   properties: {
     username: 'DoNotReply'
-    displayName: 'Calendrier Closière du Cornet'
+    displayName: 'Calendrier Closière Cornet'
   }
 }
 
