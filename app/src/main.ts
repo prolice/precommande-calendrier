@@ -9,7 +9,12 @@ const qty = $("#quantity") as HTMLInputElement;
 // Galerie
 $("#gallery").replaceChildren(
   ...GALLERY.map((g) =>
-    el("figure", {}, el("img", { src: g.src, alt: g.alt, loading: "lazy", width: "1055", height: "1491" }), el("figcaption", { text: g.caption })),
+    el(
+      "figure",
+      {},
+      el("a", { href: g.src, target: "_blank", rel: "noopener", title: "Agrandir" }, el("img", { src: g.src, alt: g.alt, loading: "lazy", width: "1055", height: "1491" })),
+      el("figcaption", { text: g.caption }),
+    ),
   ),
 );
 

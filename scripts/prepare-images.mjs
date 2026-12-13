@@ -19,10 +19,14 @@ export const IMAGES = [
   ["WhatsApp Image 2026-12-11 at 07.56.02 (1).jpeg", "03-mars"],
   ["WhatsApp Image 2026-12-11 at 07.56.02 (2).jpeg", "04-avril"],
   ["WhatsApp Image 2026-12-11 at 07.56.02 (3).jpeg", "05-mai"],
+  ["WhatsApp Image 2026-12-11 at 07.56.02 (4).jpeg", "06-juin"],
   ["WhatsApp Image 2026-12-11 at 07.56.03.jpeg", "07-juillet"],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (1).jpeg", "08-aout"],
   ["WhatsApp Image 2026-12-11 at 07.56.03 (2).jpeg", "09-septembre"],
   ["WhatsApp Image 2026-12-11 at 07.56.03 (3).jpeg", "10-octobre"],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (4).jpeg", "11-novembre"],
   ["WhatsApp Image 2026-12-11 at 07.56.03 (5).jpeg", "12-decembre"],
+  ["WhatsApp Image 2026-12-11 at 07.58.22.jpeg", "coulisses"],
 ];
 
 await mkdir(out, { recursive: true });
