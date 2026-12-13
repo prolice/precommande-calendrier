@@ -100,26 +100,29 @@ p { margin: 0 0 1em; }
 /* ---------- galerie ---------- */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
+  /* 4 par ligne maximum ; 240 px de large × 4/5 => 300 px de haut maximum */
+  grid-template-columns: repeat(4, minmax(0, 240px));
+  justify-content: center;
+  gap: 16px;
   margin: 8px 0 40px;
 }
-.gallery figure { margin: 0; }
-.gallery a { display: block; border-radius: 5px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery a { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(43, 29, 20, .16); }
 .gallery img {
   display: block;
   width: 100%;
-  aspect-ratio: 1055 / 1491;
+  height: auto;
+  max-height: 300px;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 5px;
-  box-shadow: 0 4px 12px rgba(43, 29, 20, .16);
+  object-position: top center; /* garde le haut de l'affiche (personnages + titre) */
   background: var(--line);
-  transition: transform .15s ease;
+  transition: transform .2s ease;
 }
-.gallery a:hover img, .gallery a:focus-visible img { transform: scale(1.04); }
-.gallery figcaption { font-size: 11.5px; line-height: 1.3; color: var(--muted); text-align: center; margin-top: 5px; }
-@media (max-width: 860px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 520px) { .gallery { grid-template-columns: repeat(3, 1fr); gap: 8px; } .gallery figcaption { font-size: 10.5px; } }
+.gallery a:hover img, .gallery a:focus-visible img { transform: scale(1.03); }
+.gallery figcaption { font-size: 12.5px; line-height: 1.3; color: var(--muted); text-align: center; margin-top: 6px; }
+@media (max-width: 760px) { .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 480px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- cartes ---------- */
 .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start; }
