@@ -12,11 +12,15 @@ $("#gallery").replaceChildren(
     el(
       "figure",
       {},
-      el("a", { href: g.src, target: "_blank", rel: "noopener", title: "Agrandir" }, el("img", { src: g.src, alt: g.alt, loading: "lazy", width: "240", height: "300" })),
+      el("div", { class: "thumb" }, el("img", { src: g.src, alt: g.alt, loading: "lazy", width: "240", height: "300", draggable: "false" })),
       el("figcaption", { text: g.caption }),
     ),
   ),
 );
+
+// Dissuasion simple (la vraie protection est le filigrane incrusté) : pas de clic droit ni de glisser sur les aperçus.
+$("#gallery").addEventListener("contextmenu", (e) => e.preventDefault());
+$("#gallery").addEventListener("dragstart", (e) => e.preventDefault());
 
 wireStepper();
 
