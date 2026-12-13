@@ -13,20 +13,23 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const src = path.join(root, "assets");
 const out = path.join(root, "app", "public", "images");
 
-/** [fichier source, nom de sortie] — seuls ces visuels sont publiés sur le site. */
+/**
+ * [fichier source, nom de sortie, zone de la grille du calendrier à flouter (fraction de la hauteur : début, fin)].
+ * Seuls ces visuels sont publiés sur le site. Le titre du mois reste lisible, les dates non.
+ */
 export const IMAGES = [
-  ["janvier2027-LeParrain.jpeg", "01-janvier"],
-  ["WhatsApp Image 2026-12-11 at 07.56.02.jpeg", "02-fevrier"],
-  ["WhatsApp Image 2026-12-11 at 07.56.02 (1).jpeg", "03-mars"],
-  ["WhatsApp Image 2026-12-11 at 07.56.02 (2).jpeg", "04-avril"],
-  ["WhatsApp Image 2026-12-11 at 07.56.02 (3).jpeg", "05-mai"],
-  ["WhatsApp Image 2026-12-11 at 07.56.02 (4).jpeg", "06-juin"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03.jpeg", "07-juillet"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03 (1).jpeg", "08-aout"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03 (2).jpeg", "09-septembre"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03 (3).jpeg", "10-octobre"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03 (4).jpeg", "11-novembre"],
-  ["WhatsApp Image 2026-12-11 at 07.56.03 (5).jpeg", "12-decembre"],
+  ["janvier2027-LeParrain.jpeg", "01-janvier", [0.62, 0.92]],
+  ["WhatsApp Image 2026-12-11 at 07.56.02.jpeg", "02-fevrier", [0.65, 0.9]],
+  ["WhatsApp Image 2026-12-11 at 07.56.02 (1).jpeg", "03-mars", [0.62, 0.89]],
+  ["WhatsApp Image 2026-12-11 at 07.56.02 (2).jpeg", "04-avril", [0.68, 0.94]],
+  ["WhatsApp Image 2026-12-11 at 07.56.02 (3).jpeg", "05-mai", [0.6, 0.88]],
+  ["WhatsApp Image 2026-12-11 at 07.56.02 (4).jpeg", "06-juin", [0.65, 0.92]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03.jpeg", "07-juillet", [0.6, 0.88]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (1).jpeg", "08-aout", [0.6, 0.89]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (2).jpeg", "09-septembre", [0.58, 0.86]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (3).jpeg", "10-octobre", [0.65, 0.92]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (4).jpeg", "11-novembre", [0.71, 0.965]],
+  ["WhatsApp Image 2026-12-11 at 07.56.03 (5).jpeg", "12-decembre", [0.725, 0.98]],
 ];
 
 /** Largeur publiée : suffisante pour des vignettes de 240 px en écran haute densité, trop faible pour imprimer. */
@@ -62,11 +65,19 @@ async function watermarkLayer(w, h) {
 }
 
 await mkdir(out, { recursive: true });
-for (const [file, name] of IMAGES) {
+/** Floute la bande [y0, y1] (fractions de la hauteur) pour rendre la grille des dates inexploitable. */
+async function blurBand(buf, w, h, [y0, y1]) {
+  const top = Math.round(h * y0), height = Math.min(h, Math.round(h * y1)) - top;
+  const band = await sharp(buf).extract({ left: 0, top, width: w, height }).blur(9).toBuffer();
+  return sharp(buf).composite([{ input: band, left: 0, top }]).toBuffer();
+}
+
+for (const [file, name, band] of IMAGES) {
   const target = path.join(out, `${name}.webp`);
   const resized = await sharp(path.join(src, file)).rotate().resize({ width: WIDTH, withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
   const { width, height } = resized.info;
-  await sharp(resized.data)
+  const blurred = await blurBand(await sharp(resized.data).png().toBuffer(), width, height, band);
+  await sharp(blurred)
     .composite([{ input: await watermarkLayer(width, height) }])
     .withMetadata({ exif: { IFD0: { Copyright: "Closière Cornet (emeis) – reproduction interdite" } } })
     .webp({ quality: 72 })
