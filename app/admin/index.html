@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administration – Calendrier 2027</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body>
+    <div class="topbar">★ Administration · Calendrier 2027 ★</div>
+
+    <!-- Connexion -->
+    <main id="login-view" class="container narrow hidden" style="padding-top:40px;max-width:440px">
+      <div class="card">
+        <h2>Connexion</h2>
+        <div id="login-notice" class="notice" aria-live="polite"></div>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Adresse e-mail</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Mot de passe</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn block" id="login-btn">Se connecter</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Tableau de bord -->
+    <div id="app-view" class="hidden">
+      <div class="container admin-head">
+        <nav class="tabs" role="tablist" aria-label="Sections">
+          <button role="tab" data-tab="orders" aria-selected="true">Commandes</button>
+          <button role="tab" data-tab="announce">Message aux clients</button>
+          <button role="tab" data-tab="settings">Paramètres</button>
+          <button role="tab" data-tab="users">Administrateurs</button>
+          <button role="tab" data-tab="audit">Journal</button>
+          <button role="tab" data-tab="account">Mon compte</button>
+        </nav>
+        <div class="who"><span id="who"></span> <button class="btn small secondary" id="logout-btn">Déconnexion</button></div>
+      </div>
+
+      <main class="container">
+        <div id="app-notice" class="notice" aria-live="polite"></div>
+
+        <!-- Commandes -->
+        <section data-panel="orders">
+          <div id="purge-banner" class="notice err hidden">
+            La date de purge des données est dépassée. Exportez ce dont vous avez besoin puis purgez les données (onglet Paramètres).
+          </div>
+          <div class="stats">
+            <div class="stat"><span id="s-calendars">–</span>calendriers précommandés</div>
+            <div class="stat"><span id="s-orders">–</span>commandes actives</div>
+            <div class="stat"><span id="s-collected">–</span>calendriers retirés</div>
+            <div class="stat"><span id="s-open">–</span>précommandes</div>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="search" placeholder="Rechercher (nom, e-mail, référence…)" aria-label="Rechercher" />
+            <select id="status-filter" aria-label="Filtrer par statut">
+              <option value="">Tous les statuts</option>
+              <option value="confirmed">Confirmées</option>
+              <option value="collected">Retirées et payées</option>
+              <option value="cancelled">Annulées</option>
+            </select>
+            <button class="btn small secondary" id="refresh-btn">Actualiser</button>
+            <a class="btn small" href="/api/manage/export" id="export-btn">Exporter (Excel/CSV)</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th>Réf.</th><th>Client</th><th>Contact</th><th class="num">Qté</th><th>Statut</th><th>Créée le</th><th>Note interne</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+          <p id="orders-empty" class="hidden" style="color:var(--muted)">Aucune commande.</p>
+        </section>
+
+        <!-- Message aux clients -->
+        <section data-panel="announce" class="hidden">
+          <div class="card" style="max-width:760px">
+            <h2>Message à tous les clients</h2>
+            <p>
+              Envoie un e-mail à toutes les commandes <strong>confirmées</strong> (non annulées, non retirées).
+              Chaque e-mail contient automatiquement le récapitulatif de la commande, le prix (et le total si le prix définitif est fixé dans les paramètres),
+              les modalités de retrait et le lien personnel du client.
+            </p>
+            <form id="announce-form" novalidate>
+              <div class="field">
+                <label for="a-subject">Sujet</label>
+                <input id="a-subject" name="subject" type="text" maxlength="150" value="Votre calendrier 2027 : prix définitif et retrait" />
+              </div>
+              <div class="field">
+                <label for="a-message">Message</label>
+                <textarea id="a-message" name="message" rows="7" maxlength="3000">Grâce à vos nombreuses précommandes, le prix définitif du calendrier est fixé. Vous trouverez ci-dessous le récapitulatif de votre commande et le montant à payer sur place lors du retrait.</textarea>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn secondary" id="announce-test">M'envoyer un test</button>
+                <button type="submit" class="btn" id="announce-send">Envoyer à tous les clients</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Paramètres -->
+        <section data-panel="settings" class="hidden">
+          <form id="settings-form" class="card" style="max-width:760px" novalidate>
+            <h2>Paramètres de la précommande</h2>
+            <div class="field">
+              <label class="check"><input type="checkbox" name="isOpen" /> <span>Précommandes ouvertes</span></label>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="p-closing">Date de clôture <span class="hint">(incluse, vide = pas de limite)</span></label>
+                <input id="p-closing" name="closingDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="p-max">Calendriers max. par commande</label>
+                <input id="p-max" name="maxQuantity" type="number" min="1" max="100" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="p-price">Prix définitif (€) <span class="hint">(vide tant qu'il n'est pas fixé)</span></label>
+                <input id="p-price" name="unitPrice" type="number" min="0" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="p-purge">Purge des données à partir du</label>
+                <input id="p-purge" name="purgeAfter" type="date" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="p-note">Texte du prix tant qu'il n'est pas fixé</label>
+              <textarea id="p-note" name="priceNote" maxlength="500"></textarea>
+            </div>
+            <div class="field">
+              <label for="p-pickup">Retrait et paiement</label>
+              <textarea id="p-pickup" name="pickupInfo" maxlength="1000"></textarea>
+            </div>
+            <div class="field">
+              <label for="p-contact">Contact (affiché aux clients)</label>
+              <textarea id="p-contact" name="contactInfo" maxlength="500"></textarea>
+            </div>
+            <button type="submit" class="btn" id="settings-save">Enregistrer</button>
+          </form>
+
+          <div class="card danger-zone" style="max-width:760px;margin-top:20px">
+            <h2>Purge des données</h2>
+            <p>Supprime <strong>définitivement</strong> toutes les commandes et données personnelles de la campagne. À faire après la distribution, une fois l'export réalisé si nécessaire.</p>
+            <button type="button" class="btn danger" id="purge-btn">Purger toutes les commandes…</button>
+          </div>
+        </section>
+
+        <!-- Administrateurs -->
+        <section data-panel="users" class="hidden">
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>E-mail</th><th>Nom</th><th>Notifications</th><th>Actif</th><th>Dernière connexion</th><th>Actions</th></tr></thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+          <form id="user-form" class="card" style="max-width:760px;margin-top:20px" novalidate>
+            <h2>Ajouter un administrateur</h2>
+            <div class="row-2">
+              <div class="field"><label for="u-email">E-mail (identifiant)</label><input id="u-email" name="email" type="email" required /><div class="error"></div></div>
+              <div class="field"><label for="u-name">Nom affiché</label><input id="u-name" name="displayName" type="text" required /><div class="error"></div></div>
+            </div>
+            <div class="field">
+              <label for="u-password">Mot de passe initial <span class="hint">(12 caractères min., à communiquer de vive voix)</span></label>
+              <input id="u-password" name="password" type="password" autocomplete="new-password" required /><div class="error"></div>
+            </div>
+            <div class="field"><label class="check"><input type="checkbox" name="notify" checked /> <span>Recevoir les e-mails de notification des commandes</span></label></div>
+            <button type="submit" class="btn">Ajouter</button>
+          </form>
+        </section>
+
+        <!-- Journal -->
+        <section data-panel="audit" class="hidden">
+          <p style="color:var(--muted)">Les 200 derniers événements. Le journal ne contient aucune donnée personnelle des clients.</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Date</th><th>Action</th><th>Par</th><th>Réf.</th><th>Détail</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Mon compte -->
+        <section data-panel="account" class="hidden">
+          <form id="password-form" class="card" style="max-width:520px" novalidate>
+            <h2>Changer mon mot de passe</h2>
+            <div class="field"><label for="pw-current">Mot de passe actuel</label><input id="pw-current" name="currentPassword" type="password" autocomplete="current-password" required /><div class="error"></div></div>
+            <div class="field"><label for="pw-new">Nouveau mot de passe <span class="hint">(12 caractères min.)</span></label><input id="pw-new" name="newPassword" type="password" autocomplete="new-password" required /><div class="error"></div></div>
+            <button type="submit" class="btn">Changer le mot de passe</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

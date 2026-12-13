@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "APP_SECRET": "change-me-local-only-32-chars-minimum-xxxxxxxx",
+    "PUBLIC_BASE_URL": "http://localhost:4280",
+    "MAIL_MODE": "file",
+    "MAIL_OUTBOX_DIR": ".mail-outbox",
+    "MAIL_FROM": "DoNotReply@example.com",
+    "ACS_CONNECTION_STRING": "",
+    "CAMPAIGN": "2027",
+    "RATE_LIMIT_MULTIPLIER": "20"
+  },
+  "Host": {
+    "CORS": "*"
+  }
+}

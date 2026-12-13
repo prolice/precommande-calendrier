@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Calendrier 2027 – Closière du Cornet</title>
+    <meta name="description" content="Précommandez le calendrier 2027 réalisé avec les résidents de la Closière du Cornet à Villers-la-Ville." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="topbar">★ Closière du Cornet · Villers-la-Ville ★</div>
+
+    <header class="hero container">
+      <div class="kicker">Calendrier 2027</div>
+      <h1>Nos résidents font leur cinéma</h1>
+      <p class="lead">
+        Des affiches de films mythiques rejouées par les résidents et l'équipe de la Closière du Cornet, de février à décembre 2027.
+        Précommandez dès maintenant votre exemplaire&nbsp;!
+      </p>
+      <div class="stars" aria-hidden="true">★ ★ ★</div>
+    </header>
+
+    <main class="container">
+      <section class="gallery" aria-label="Aperçu du calendrier" id="gallery"></section>
+
+      <div class="grid-2">
+        <aside>
+          <div class="card">
+            <h2>En pratique</h2>
+            <ul class="info-list">
+              <li><span class="ico" aria-hidden="true">💶</span><div><strong>Prix</strong><span id="price-text">…</span></div></li>
+              <li><span class="ico" aria-hidden="true">📍</span><div><strong>Retrait et paiement</strong><span id="pickup-text">…</span></div></li>
+              <li id="closing-item" class="hidden"><span class="ico" aria-hidden="true">⏳</span><div><strong>Date limite</strong><span id="closing-text"></span></div></li>
+              <li><span class="ico" aria-hidden="true">✉️</span><div><strong>Confirmation</strong>Vous recevrez un e-mail avec un lien personnel pour consulter, modifier ou annuler votre précommande.</div></li>
+            </ul>
+          </div>
+          <p style="margin-top:16px;font-size:15px;">
+            Déjà commandé&nbsp;? <a href="/lien-perdu.html">Recevoir à nouveau mon lien</a>
+          </p>
+        </aside>
+
+        <section class="card" aria-labelledby="form-title">
+          <h2 id="form-title">Je précommande</h2>
+          <div id="form-notice" class="notice" aria-live="polite"></div>
+
+          <form id="order-form" novalidate>
+            <div class="row-2">
+              <div class="field">
+                <label for="firstName">Prénom</label>
+                <input id="firstName" name="firstName" type="text" autocomplete="given-name" required maxlength="80" />
+                <div class="error"></div>
+              </div>
+              <div class="field">
+                <label for="lastName">Nom</label>
+                <input id="lastName" name="lastName" type="text" autocomplete="family-name" required maxlength="80" />
+                <div class="error"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="email">Adresse e-mail <span class="hint">– pour la confirmation</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+              <div class="error"></div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="quantity">Nombre de calendriers</label>
+                <div class="stepper">
+                  <button type="button" aria-label="Un de moins">−</button>
+                  <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="10" value="1" required />
+                  <button type="button" aria-label="Un de plus">+</button>
+                </div>
+                <div class="error"></div>
+              </div>
+              <div class="field">
+                <label for="phone">Téléphone <span class="hint">(facultatif)</span></label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+                <div class="error"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="comment">Commentaire <span class="hint">(facultatif)</span></label>
+              <textarea id="comment" name="comment" maxlength="500" placeholder="Par exemple : je suis la fille de Mme X, je passerai le retirer le samedi…"></textarea>
+              <div class="error"></div>
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label for="website">Ne pas remplir</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label class="check">
+                <input type="checkbox" name="consent" required />
+                <span>
+                  J'accepte que mes données soient utilisées uniquement pour gérer cette précommande, conformément à la
+                  <a href="/confidentialite.html" target="_blank">politique de confidentialité</a>. Je peux les effacer à tout moment.
+                </span>
+              </label>
+              <div class="error"></div>
+            </div>
+
+            <button type="submit" class="btn block" id="submit-btn">Envoyer ma précommande</button>
+          </form>
+
+          <div id="success" class="hidden" tabindex="-1">
+            <div class="notice ok" role="status">
+              <strong>Merci&nbsp;! Votre précommande <span id="success-ref"></span> est enregistrée.</strong>
+            </div>
+            <p id="success-mail"></p>
+            <p>Gardez précieusement l'e-mail : il contient votre lien personnel pour consulter, modifier ou annuler votre précommande.</p>
+            <div class="actions">
+              <a class="btn" id="success-link" href="#">Voir ma précommande</a>
+              <a class="btn secondary" href="/">Nouvelle précommande</a>
+            </div>
+          </div>
+
+          <div id="closed" class="hidden">
+            <div class="notice">Les précommandes sont clôturées. Merci pour votre intérêt&nbsp;!</div>
+            <p id="closed-contact"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site container">
+      <a href="https://www.emeis.be/fr/nos-maisons-repos/wallonie/brabant-wallon/villers-ville/maison-de-repos-villers-la-ville-closiere-cornet" target="_blank" rel="noopener">Site de la Closière du Cornet</a>
+      ·
+      <a href="/confidentialite.html">Confidentialité</a>
+      ·
+      <a href="/lien-perdu.html">Lien perdu&nbsp;?</a>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

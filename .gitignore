@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.azurite/
+api/local.settings.json
+api/.mail-outbox/
+.env*
+!.env.example
+*.log
+# Photos sources (résidents, making-of) : non versionnées, seuls les aperçus WebP le sont
+assets/
+.claude/

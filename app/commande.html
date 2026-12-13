@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Ma précommande – Calendrier 2027</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="topbar"><a href="/">★ Calendrier 2027 · Closière du Cornet ★</a></div>
+
+    <main class="container narrow" style="padding-top:32px">
+      <h1 style="color:var(--red)">Ma précommande</h1>
+      <div id="page-notice" class="notice" aria-live="polite"></div>
+
+      <div id="loading" class="card">Chargement de votre précommande…</div>
+
+      <div id="content" class="hidden">
+        <section class="card" aria-labelledby="recap-title">
+          <h2 id="recap-title">Récapitulatif</h2>
+          <table class="summary">
+            <tbody>
+              <tr><th>Référence</th><td id="r-ref"></td></tr>
+              <tr><th>Statut</th><td id="r-status"></td></tr>
+              <tr><th>Nom</th><td id="r-name"></td></tr>
+              <tr><th>E-mail</th><td id="r-email"></td></tr>
+              <tr><th>Téléphone</th><td id="r-phone"></td></tr>
+              <tr><th>Calendriers</th><td id="r-qty"></td></tr>
+              <tr><th>Prix</th><td id="r-price"></td></tr>
+              <tr><th>Commentaire</th><td id="r-comment"></td></tr>
+              <tr><th>Enregistrée le</th><td id="r-date"></td></tr>
+            </tbody>
+          </table>
+          <p class="notice" id="r-pickup"></p>
+          <div class="actions">
+            <button type="button" class="btn" id="edit-btn">Modifier</button>
+            <button type="button" class="btn secondary" id="cancel-btn">Annuler ma précommande</button>
+          </div>
+          <p id="locked-msg" class="hidden" style="margin-top:12px;color:var(--muted)"></p>
+        </section>
+
+        <section class="card hidden" id="edit-card" aria-labelledby="edit-title">
+          <h2 id="edit-title">Modifier ma précommande</h2>
+          <form id="edit-form" novalidate>
+            <div class="row-2">
+              <div class="field">
+                <label for="firstName">Prénom</label>
+                <input id="firstName" name="firstName" type="text" autocomplete="given-name" required maxlength="80" />
+                <div class="error"></div>
+              </div>
+              <div class="field">
+                <label for="lastName">Nom</label>
+                <input id="lastName" name="lastName" type="text" autocomplete="family-name" required maxlength="80" />
+                <div class="error"></div>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="quantity">Nombre de calendriers</label>
+                <div class="stepper">
+                  <button type="button" aria-label="Un de moins">−</button>
+                  <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="10" required />
+                  <button type="button" aria-label="Un de plus">+</button>
+                </div>
+                <div class="error"></div>
+              </div>
+              <div class="field">
+                <label for="phone">Téléphone <span class="hint">(facultatif)</span></label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+                <div class="error"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="comment">Commentaire <span class="hint">(facultatif)</span></label>
+              <textarea id="comment" name="comment" maxlength="500"></textarea>
+              <div class="error"></div>
+            </div>
+            <p style="font-size:14px;color:var(--muted)">Pour changer d'adresse e-mail, annulez cette précommande et faites-en une nouvelle.</p>
+            <div class="actions">
+              <button type="submit" class="btn" id="save-btn">Enregistrer</button>
+              <button type="button" class="btn secondary" id="edit-cancel">Fermer</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card danger-zone" id="erase-card" aria-labelledby="erase-title" tabindex="-1">
+          <h2 id="erase-title">Effacer mes données</h2>
+          <p>
+            Vous pouvez demander l'effacement de toutes vos données personnelles (nom, e-mail, téléphone, commentaire).
+            Votre précommande sera alors supprimée et ce lien ne fonctionnera plus. Un dernier e-mail de confirmation vous sera envoyé.
+          </p>
+          <label class="check" style="margin-bottom:14px">
+            <input type="checkbox" id="erase-confirm" />
+            <span>Je comprends que cette action est définitive.</span>
+          </label>
+          <button type="button" class="btn danger" id="erase-btn" disabled>Effacer définitivement mes données</button>
+        </section>
+      </div>
+
+      <div id="gone" class="card hidden">
+        <p>Ce lien n'est pas (ou plus) valide. Si vous avez effacé vos données, il est normal qu'il ne fonctionne plus.</p>
+        <div class="actions">
+          <a class="btn" href="/lien-perdu.html">Recevoir à nouveau mon lien</a>
+          <a class="btn secondary" href="/">Faire une précommande</a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site container">
+      <a href="/">Accueil</a> · <a href="/confidentialite.html">Confidentialité</a>
+    </footer>
+
+    <script type="module" src="/src/commande.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "precommande-calendrier",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Précommande du calendrier 2027 - Closière du Cornet",
+  "workspaces": ["app", "api"],
+  "scripts": {
+    "dev": "concurrently -k -n azurite,api,app,swa -c gray,blue,green,magenta \"npm:dev:azurite\" \"npm:dev:api\" \"npm:dev:app\" \"npm:dev:swa\"",
+    "dev:azurite": "azurite-table --silent --location .azurite --tableHost 127.0.0.1 --tablePort 10002",
+    "dev:api": "npm run start -w api",
+    "dev:app": "npm run dev -w app",
+    "dev:swa": "swa start",
+    "build": "npm run build -w api && npm run build -w app",
+    "test": "npm test -w api",
+    "images": "node scripts/prepare-images.mjs",
+    "create-admin": "npm run create-admin -w api --"
+  },
+  "devDependencies": {
+    "@azure/static-web-apps-cli": "^2.0.2",
+    "azure-functions-core-tools": "^4.0.6610",
+    "azurite": "^3.33.0",
+    "concurrently": "^9.1.0",
+    "sharp": "^0.33.5"
+  }
+}

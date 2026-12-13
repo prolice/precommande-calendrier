@@ -1,0 +1,6 @@
+node_modules
+.mail-outbox
+local.settings.json
+tests
+*.ts
+!dist/**
