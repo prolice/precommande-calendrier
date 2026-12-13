@@ -50,26 +50,27 @@ MAIL_FROM=$(out mailFrom)
 echo "› Récupération des chaînes de connexion"
 STORAGE_CS=$(azq storage account show-connection-string -g "$RESOURCE_GROUP" -n "$STORAGE" --query connectionString -o tsv)
 ACS_ID=$(azq resource show -g "$RESOURCE_GROUP" -n "$ACS" --resource-type Microsoft.Communication/communicationServices --query id -o tsv)
-ACS_CS=$(azq resource invoke-action --ids "$ACS_ID" --action listKeys | python3 -c "import sys,json;print(json.load(sys.stdin)['primaryConnectionString'])")
+ACS_CS=$(azq rest --method post --url "https://management.azure.com${ACS_ID}/listKeys?api-version=2023-04-01" | python3 -c "import sys,json;print(json.load(sys.stdin)['primaryConnectionString'])")
 
-echo "› APP_SECRET (conservé s'il existe déjà)"
-APP_SECRET=$(azq staticwebapp appsettings list -n "$SWA" -g "$RESOURCE_GROUP" --query "properties.APP_SECRET" -o tsv 2>/dev/null || true)
-if [[ -z "$APP_SECRET" || "$APP_SECRET" == "None" ]]; then
-  APP_SECRET=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))")
-  echo "  nouveau secret généré"
-else
+echo "› APP_SECRET (jamais écrasé : défini uniquement s'il est absent)"
+# Azure masque désormais les valeurs relues : on ne teste que la présence de la clé.
+SECRET_SETTING=()
+if azq staticwebapp appsettings list -n "$SWA" -g "$RESOURCE_GROUP" --query "keys(properties)" -o tsv 2>/dev/null | grep -qx "APP_SECRET"; then
   echo "  secret existant conservé"
+else
+  SECRET_SETTING=("APP_SECRET=$(python3 -c "import secrets;print(secrets.token_urlsafe(48))")")
+  echo "  nouveau secret généré"
 fi
 
-echo "› Paramètres de l'application"
+echo "› Paramètres de l'application (fusionnés avec l'existant)"
 az staticwebapp appsettings set -n "$SWA" -g "$RESOURCE_GROUP" -o none --setting-names \
   "STORAGE_CONNECTION_STRING=$STORAGE_CS" \
-  "APP_SECRET=$APP_SECRET" \
   "PUBLIC_BASE_URL=$SITE_URL" \
   "MAIL_MODE=acs" \
   "MAIL_FROM=$MAIL_FROM" \
   "ACS_CONNECTION_STRING=$ACS_CS" \
-  "CAMPAIGN=2027"
+  "CAMPAIGN=2027" \
+  "${SECRET_SETTING[@]}"
 
 if [[ -n "${GITHUB_REPO:-}" ]]; then
   echo "› Jeton de déploiement → secret GitHub AZURE_STATIC_WEB_APPS_API_TOKEN ($GITHUB_REPO)"
