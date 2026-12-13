@@ -13,6 +13,8 @@ export interface MailOrder {
 }
 
 const SITE_NAME = "Calendrier 2027 de la Closière Cornet";
+/** Délégué à la protection des données d'emeis Belgium (mentions légales d'emeis.be). */
+export const DPO_EMAIL = "dpo.be@emeis.com";
 
 export function escapeHtml(s: string): string {
   return s
@@ -265,4 +267,31 @@ export const adminMails = {
       null,
       s,
     ),
+
+  privacy: (to: string, ref: string, r: { name: string; email: string; message: string }, s: Settings) => {
+    const mail = adminMail(
+      to,
+      `Demande vie privée ${ref} — à transférer au DPO`,
+      `<p>Une demande concernant la protection des données a été envoyée via la page Confidentialité du site.</p>
+<p><strong>À faire :</strong> transférez cet e-mail au délégué à la protection des données d'emeis Belgium : <a href="mailto:${DPO_EMAIL}">${DPO_EMAIL}</a>.</p>
+<table role="presentation" cellpadding="6" style="border-collapse:collapse;font-size:15px;">
+<tr><td style="color:#6b5a4a;">Nom</td><td><strong>${escapeHtml(r.name)}</strong></td></tr>
+<tr><td style="color:#6b5a4a;">E-mail</td><td><a href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a></td></tr>
+</table>
+<p style="margin-top:12px;"><strong>Message :</strong></p>
+<blockquote style="margin:0;padding:10px 14px;border-left:3px solid #c9b79c;background:#faf5ec;">${nl2br(r.message)}</blockquote>`,
+      `Une demande concernant la protection des données a été envoyée via la page Confidentialité du site.
+
+À FAIRE : transférez cet e-mail au délégué à la protection des données d'emeis Belgium : ${DPO_EMAIL}
+
+Nom : ${r.name}
+E-mail : ${r.email}
+
+Message :
+${r.message}`,
+      null,
+      s,
+    );
+    return { ...mail, replyTo: r.email };
+  },
 };

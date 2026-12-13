@@ -8,6 +8,8 @@ export interface Mail {
   subject: string;
   html: string;
   text: string;
+  /** Adresse de réponse (p.ex. le demandeur d'une demande vie privée). */
+  replyTo?: string;
 }
 
 export interface MailSender {
@@ -55,6 +57,7 @@ class AcsMailSender implements MailSender {
         senderAddress: config.mailFrom,
         recipients: { to: [{ address: mail.to }] },
         content: { subject: mail.subject, html: mail.html, plainText: mail.text },
+        ...(mail.replyTo ? { replyTo: [{ address: mail.replyTo }] } : {}),
       });
     } catch (e: any) {
       if (e?.statusCode === 429) {

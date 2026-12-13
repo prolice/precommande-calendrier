@@ -29,7 +29,8 @@ export type MailKind =
   | "admin.created"
   | "admin.updated"
   | "admin.cancelled"
-  | "admin.erased";
+  | "admin.erased"
+  | "admin.privacy";
 
 export interface QueueEntry {
   partitionKey: string;
@@ -142,6 +143,7 @@ async function build(e: QueueEntry, s: Settings): Promise<Mail | null> {
   const p = JSON.parse(e.payload || "{}");
   if (e.kind === "client.erased") return clientMails.erased({ email: e.to, firstName: p.firstName ?? "", ref: e.ref });
   if (e.kind === "admin.erased") return adminMails.erased(e.to, e.ref, s);
+  if (e.kind === "admin.privacy") return adminMails.privacy(e.to, e.ref, { name: p.name ?? "", email: p.email ?? "", message: p.message ?? "" }, s);
 
   const order = await findOrder(e.ref);
   if (!order) return null; // commande effacée entre-temps : e-mail sans objet

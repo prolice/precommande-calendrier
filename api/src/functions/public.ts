@@ -1,4 +1,5 @@
 import { app, type HttpRequest } from "@azure/functions";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { audit } from "../lib/audit";
 import { safeEqual } from "../lib/crypto";
@@ -18,7 +19,7 @@ import {
 } from "../lib/orders";
 import { rateLimit } from "../lib/rateLimit";
 import { getSettings, ordersOpen, publicSettings } from "../lib/settings";
-import { createOrderSchema, resendLinkSchema, updateOrderSchema } from "../lib/validation";
+import { createOrderSchema, privacyRequestSchema, resendLinkSchema, updateOrderSchema } from "../lib/validation";
 
 const orderToken = (req: HttpRequest) => req.headers.get("x-order-token");
 
@@ -81,6 +82,26 @@ app.http("orderResendLink", {
     await sendNow(ctx, orders.map((o) => ({ kind: "client.linkResent" as const, to: o.email, ref: o.rowKey })));
     for (const o of orders) await audit("order.link_resent", "client", o.rowKey);
     // Réponse identique que l'adresse soit connue ou non.
+    return answer;
+  }),
+});
+
+// POST /api/privacy-request — demande « vie privée », transmise aux administrateurs (qui la transfèrent au DPO)
+app.http("privacyRequest", {
+  route: "privacy-request",
+  methods: ["POST"],
+  authLevel: "anonymous",
+  handler: handle(async (req, ctx) => {
+    await rateLimit("privacy-ip", clientIp(req), 3, 3600);
+    const input = await readJson(req, privacyRequestSchema);
+    const answer = json({ ok: true, message: "Votre demande a bien été transmise. Nous vous répondrons par e-mail." });
+    if (input.website) return answer;
+    await rateLimit("privacy-email", input.email, 3, 86400);
+    const ref = `VP-${randomBytes(3).toString("hex").toUpperCase()}`;
+    const mails = await adminNotifications("admin.privacy", ref, { name: input.name, email: input.email, message: input.message });
+    if (!mails.length) throw new HttpError(503, "Le service est momentanément indisponible. Adressez-vous à l'accueil de la maison de repos.");
+    await sendNow(ctx, mails);
+    await audit("privacy.request", "client", ref);
     return answer;
   }),
 });

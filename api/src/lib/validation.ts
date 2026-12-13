@@ -58,6 +58,13 @@ export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
 
 export const resendLinkSchema = z.object({ email, website: z.string().max(500).optional() });
 
+export const privacyRequestSchema = z.object({
+  name: z.string().trim().min(1, "Indiquez votre nom.").max(120),
+  email,
+  message: z.string().trim().min(10, "Décrivez votre demande (10 caractères minimum).").max(3000, "3000 caractères maximum."),
+  website: z.string().max(500).optional(),
+});
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1).max(200),

@@ -7,9 +7,6 @@
     <title>Confidentialité – Calendrier 2027</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
-    <style>
-      .todo { background: #fff2a8; padding: 0 4px; border-radius: 3px; }
-    </style>
   </head>
   <body>
     <div class="topbar"><a href="/">★ Calendrier 2027 · Closière Cornet ★</a></div>
@@ -22,8 +19,15 @@
 
       <h2>Responsable du traitement</h2>
       <p>
-        <span class="todo">[À COMPLÉTER : dénomination de l'entité juridique exploitant la Closière Cornet, adresse, n° d'entreprise]</span><br />
-        Contact vie privée : <span class="todo">[À COMPLÉTER : adresse e-mail du délégué à la protection des données (DPO) emeis]</span>
+        <strong>Maison de repos et de soins Closière Cornet</strong><br />
+        Rue Emile Léger 3, 1495 Villers-la-Ville<br />
+        Gestionnaire : emeis Wallonie srl, Chaussée d'Alsemberg 1037, 1180 Bruxelles<br />
+        N° d'entreprise : 0882.087.910 · Titre de fonctionnement AViQ MR/125.107.179
+      </p>
+      <p>
+        Pour toute question ou demande relative à vos données, utilisez le <a href="#contact-vie-privee">formulaire ci-dessous</a> :
+        votre demande est transmise aux responsables de l'opération, qui la font suivre au délégué à la protection des
+        données (DPO) d'emeis Belgium si nécessaire.
       </p>
 
       <h2>Données collectées</h2>
@@ -52,8 +56,8 @@
 
       <h2>Durée de conservation</h2>
       <p>
-        Les données sont conservées le temps de l'opération, puis supprimées au plus tard
-        <span class="todo">[À COMPLÉTER : p.ex. trois mois après la distribution des calendriers, soit au plus tard le JJ/MM/2027]</span>.
+        Les données sont conservées le temps de l'opération, et au plus tard trois mois, soit jusqu'au
+        <strong>13 mars 2027</strong>. Elles sont ensuite définitivement supprimées.
       </p>
 
       <h2>Vos droits</h2>
@@ -61,7 +65,7 @@
         <li><strong>Accès et rectification</strong> : via le lien personnel reçu par e-mail, vous pouvez consulter et modifier votre précommande ;</li>
         <li><strong>Retrait du consentement et effacement</strong> : via le lien « Effacer toutes mes données » présent dans chaque e-mail
           (ou sur la page de votre précommande), toutes vos données sont supprimées immédiatement ;</li>
-        <li>Vous pouvez aussi exercer vos droits (accès, rectification, effacement, limitation, opposition) auprès du contact ci-dessus,
+        <li>Vous pouvez aussi exercer vos droits (accès, rectification, effacement, limitation, opposition) via le <a href="#contact-vie-privee">formulaire ci-dessous</a>,
           et introduire une réclamation auprès de l'<a href="https://www.autoriteprotectiondonnees.be" target="_blank" rel="noopener">Autorité de protection des données</a>.</li>
       </ul>
 
@@ -77,8 +81,37 @@
         Pour toute demande à ce sujet, adressez-vous à l'accueil de la Closière Cornet.
       </p>
 
+      <h2 id="contact-vie-privee">Contact vie privée</h2>
+      <div class="card">
+        <p>Votre message est envoyé aux responsables de l'opération, qui le transmettent au délégué à la protection des données d'emeis Belgium si nécessaire. Pour effacer une précommande, le plus simple reste le lien « Effacer toutes mes données » reçu par e-mail.</p>
+        <div id="notice" class="notice" aria-live="polite"></div>
+        <form id="privacy-form" novalidate>
+          <div class="field">
+            <label for="name">Nom et prénom</label>
+            <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
+            <div class="error"></div>
+          </div>
+          <div class="field">
+            <label for="email">Adresse e-mail <small>– pour vous répondre</small></label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+            <div class="error"></div>
+          </div>
+          <div class="field">
+            <label for="message">Votre demande</label>
+            <textarea id="message" name="message" rows="5" required maxlength="3000"></textarea>
+            <div class="error"></div>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="website">Ne pas remplir</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn" id="send-btn">Envoyer ma demande</button>
+        </form>
+      </div>
+
       <p style="margin-top:2em"><a class="btn secondary" href="/">Retour à l'accueil</a></p>
     </main>
     <footer class="site container"><a href="/">Accueil</a></footer>
+    <script type="module" src="/src/confidentialite.ts"></script>
   </body>
 </html>

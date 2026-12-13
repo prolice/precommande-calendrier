@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pickupInfo:
     "Le calendrier est à retirer et à payer sur place, à l'accueil de la Closière Cornet à Villers-la-Ville. Nous vous préviendrons par e-mail dès qu'il sera disponible.",
   contactInfo: "Pour toute question, adressez-vous à l'accueil de la Closière Cornet.",
-  purgeAfter: null,
+  purgeAfter: "2027-03-13",
 };
 
 const PK = "settings";

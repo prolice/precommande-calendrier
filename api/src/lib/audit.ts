@@ -8,6 +8,7 @@ export type AuditAction =
   | "order.cancelled"
   | "order.erased"
   | "order.link_resent"
+  | "privacy.request"
   | "order.admin_updated"
   | "orders.price_announced"
   | "orders.purged"
