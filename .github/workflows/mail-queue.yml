@@ -1,0 +1,25 @@
+name: File d'envoi des e-mails
+
+# Fait avancer la file d'e-mails même quand personne n'a l'administration ouverte
+# (les Functions de Static Web Apps n'acceptent pas de déclencheur planifié).
+# Toutes les heures : ~730 min/mois, dans le quota gratuit GitHub Actions des dépôts privés (2 000 min).
+# À désactiver après l'opération : Actions > File d'envoi des e-mails > Disable workflow.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Traiter la file
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          QUEUE_KEY: ${{ secrets.QUEUE_KEY }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$QUEUE_KEY" ]; then echo "SITE_URL ou QUEUE_KEY non configuré"; exit 1; fi
+          curl -fsS --max-time 60 -X POST -H "X-Queue-Key: $QUEUE_KEY" "$SITE_URL/api/queue/process"

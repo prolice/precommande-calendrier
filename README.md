@@ -47,6 +47,12 @@ note interne, export CSV (Excel), message groupé aux clients (p.ex. prix défin
 déjà retirée : anonymisation), purge globale en fin d'opération, journal sans données personnelles,
 aucune donnée personnelle dans les logs.
 
+**E-mails** : tous les envois passent par une file (table `MailQueue`). Chaque e-mail est tenté immédiatement ;
+si Azure refuse pour limite de débit (HTTP 429), la file se met en pause jusqu'à l'heure indiquée par Azure puis reprend,
+les autres erreurs sont relancées avec un délai croissant (8 essais, puis « en échec », relançable depuis l'admin).
+La file avance à chaque action client, toutes les 45 s tant que l'admin est ouvert, et toutes les heures via
+`.github/workflows/mail-queue.yml`. Elle ne stocke ni contenu ni lien : l'e-mail est reconstruit à l'envoi.
+
 > Les Functions managées de Static Web Apps n'acceptent que des déclencheurs HTTP : la purge de fin d'opération
 > se fait donc depuis l'admin (bandeau d'alerte une fois la date de purge dépassée), pas par une tâche planifiée.
 
@@ -62,6 +68,9 @@ aucune donnée personnelle dans les logs.
 | `ACS_CONNECTION_STRING` | — | chaîne Azure Communication Services |
 | `CAMPAIGN` | `2027` | `2027` |
 | `RATE_LIMIT_MULTIPLIER` | `20` (assouplit les limites anti-abus) | non défini (= 1) |
+| `QUEUE_KEY` | `local-queue-key` | généré par `deploy.sh` (aussi enregistré comme secret GitHub) |
+| `MAIL_MIN_INTERVAL_MS` | `200` | non défini (= 1000 ms entre deux envois) |
+| `MAIL_SIMULATE_RATE_LIMIT` | `0`, ou p.ex. `3` pour simuler la limite Azure (3 e-mails/min) | non défini |
 
 ## Structure
 

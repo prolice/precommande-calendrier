@@ -15,10 +15,37 @@ $("#gallery").replaceChildren(
 
 wireStepper();
 
+// ---------- incitation à précommander
+const orderCard = $("#precommande");
+const firstName = $("#firstName") as HTMLInputElement;
+const sticky = $("#sticky-cta");
+
+document.querySelectorAll<HTMLAnchorElement>(".js-to-form").forEach((a) =>
+  a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    orderCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", "#precommande");
+    // Place le curseur dans le premier champ une fois arrivé (si le formulaire est affiché).
+    if (!form.classList.contains("hidden")) setTimeout(() => firstName.focus({ preventScroll: true }), 600);
+  }),
+);
+
+// Bouton fixe (mobile) : visible tant que le formulaire n'est pas à l'écran.
+let ordersOpenNow = true;
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    sticky.hidden = !ordersOpenNow || entry.isIntersecting || entry.boundingClientRect.top < 0;
+  }).observe(orderCard);
+}
+
 async function loadSettings() {
   try {
     const s = await api<PublicSettings>("public/settings");
     $("#price-text").textContent = ` ${s.priceText}`;
+    $("#hero-price").textContent =
+      s.unitPrice != null
+        ? `${new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" }).format(s.unitPrice)} · retrait et paiement sur place`
+        : "Environ 10 € · retrait et paiement sur place";
     $("#pickup-text").textContent = ` ${s.pickupInfo}`;
     qty.max = String(s.maxQuantity);
     if (s.closingDate) {
@@ -26,6 +53,10 @@ async function loadSettings() {
       $("#closing-item").classList.remove("hidden");
     }
     if (!s.open) {
+      ordersOpenNow = false;
+      sticky.hidden = true;
+      document.querySelectorAll("[data-when-open]").forEach((e) => e.classList.add("hidden"));
+      document.querySelectorAll("[data-when-closed]").forEach((e) => e.classList.remove("hidden"));
       form.classList.add("hidden");
       $("#closed").classList.remove("hidden");
       $("#closed-contact").textContent = s.contactInfo;

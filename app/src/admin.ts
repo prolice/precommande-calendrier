@@ -107,6 +107,7 @@ $("#logout-btn").addEventListener("click", async () => {
 
 const loaders: Record<string, () => Promise<void> | void> = {
   orders: loadOrders,
+  announce: loadQueue,
   settings: loadSettings,
   users: loadUsers,
   audit: loadAudit,
@@ -127,6 +128,7 @@ async function loadOrders() {
   try {
     const r = await call<OrdersResponse>("manage/orders");
     orders = r.orders;
+    loadQueue();
     $("#s-calendars").textContent = String(r.stats.calendars);
     $("#s-orders").textContent = String(r.stats.orders);
     $("#s-collected").textContent = String(r.stats.collected);
@@ -232,7 +234,7 @@ async function announce(testOnly: boolean) {
   if (!testOnly && !confirm("Envoyer ce message à TOUS les clients dont la commande est confirmée ?")) return;
   setBusy(btn, true, "Envoi…");
   try {
-    const r = await call<{ sent: number; targets: number }>("manage/announce", {
+    const r = await call<{ queued: number; sentNow: number; targets: number; throttledUntil?: string | null }>("manage/announce", {
       method: "POST",
       body: JSON.stringify({ subject: fd.get("subject"), message: fd.get("message"), testOnly }),
     });
@@ -240,8 +242,11 @@ async function announce(testOnly: boolean) {
       "ok",
       testOnly
         ? `E-mail de test envoyé à ${me?.email}. (${r.targets} client(s) recevraient ce message.)`
-        : `Message envoyé à ${r.sent} client(s) sur ${r.targets}.`,
+        : r.queued === r.sentNow
+          ? `Message envoyé aux ${r.sentNow} client(s).`
+          : `${r.sentNow} e-mail(s) envoyé(s) immédiatement sur ${r.queued}. Les autres partiront automatiquement (suivi ci-dessous).`,
     );
+    if (!testOnly) loadQueue();
   } catch (e) {
     flash("err", (e as Error).message);
   } finally {
@@ -431,6 +436,130 @@ $("#password-form").addEventListener("submit", async (ev) => {
     flash("err", (e as Error).message);
   }
 });
+
+// ---------------------------------------------------------------- file d'envoi des e-mails
+
+interface QueueStatus {
+  pending: number;
+  sent: number;
+  failed: number;
+  nextAttemptAt: string | null;
+  pausedUntil: string | null;
+  failures: { id: string; kind: string; to: string; ref: string; attempts: number; lastError: string }[];
+  batches: { batch: string; total: number; sent: number; pending: number; failed: number }[];
+}
+
+const KIND_LABEL: Record<string, string> = {
+  "client.created": "Confirmation client",
+  "client.updated": "Modification client",
+  "client.linkResent": "Lien renvoyé",
+  "client.cancelled": "Annulation client",
+  "client.announcement": "Message groupé",
+  "client.erased": "Effacement client",
+  "admin.created": "Notif. admin : nouvelle",
+  "admin.updated": "Notif. admin : modifiée",
+  "admin.cancelled": "Notif. admin : annulée",
+  "admin.erased": "Notif. admin : effacée",
+};
+
+const time = (iso: string) =>
+  new Intl.DateTimeFormat("fr-BE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Brussels" }).format(new Date(iso));
+
+function renderQueue(q: QueueStatus) {
+  $("#q-pending").textContent = String(q.pending);
+  $("#q-sent").textContent = String(q.sent);
+  $("#q-failed").textContent = String(q.failed);
+  let info = "";
+  if (q.pausedUntil) info = `Limite d'envoi d'Azure atteinte : reprise automatique vers ${time(q.pausedUntil)}.`;
+  else if (q.pending && q.nextAttemptAt && q.nextAttemptAt > new Date().toISOString()) info = `Prochain essai vers ${time(q.nextAttemptAt)}.`;
+  else if (q.pending) info = "Envoi en cours…";
+  else info = "Aucun e-mail en attente.";
+  $("#q-info").textContent = info;
+
+  $("#q-batches").replaceChildren(
+    ...q.batches.slice(0, 5).map((b) =>
+      el(
+        "p",
+        { class: "sub" },
+        `Message groupé du ${formatDate(b.batch, true)} : ${b.sent}/${b.total} envoyés`,
+        b.pending ? ` · ${b.pending} en attente` : "",
+        b.failed ? ` · ${b.failed} en échec` : "",
+      ),
+    ),
+  );
+
+  $("#q-failures").classList.toggle("hidden", !q.failures.length);
+  $("#q-retry-all").classList.toggle("hidden", !q.failures.length);
+  $("#q-failures-body").replaceChildren(
+    ...q.failures.map((f) =>
+      el(
+        "tr",
+        {},
+        el("td", { text: f.ref }),
+        el("td", { text: KIND_LABEL[f.kind] ?? f.kind }),
+        el("td", { text: f.to }),
+        el("td", { class: "sub", text: f.lastError }),
+        el("td", {}, button("Relancer", "small secondary", () => retryMail(f.id))),
+      ),
+    ),
+  );
+
+  const ind = $("#queue-indicator");
+  const parts: string[] = [];
+  if (q.pending) parts.push(`📨 ${q.pending} e-mail(s) en attente d'envoi${q.pausedUntil ? ` (reprise vers ${time(q.pausedUntil)})` : ""}.`);
+  if (q.failed) parts.push(`⚠️ ${q.failed} e-mail(s) en échec : voir l'onglet « Message aux clients ».`);
+  ind.textContent = parts.join(" ");
+  ind.className = `notice ${q.failed ? "err" : ""}`;
+  ind.classList.toggle("hidden", !parts.length);
+}
+
+async function loadQueue() {
+  try {
+    renderQueue(await call<QueueStatus>("manage/mail-queue"));
+  } catch (e) {
+    flash("err", (e as Error).message);
+  }
+}
+
+async function processQueueNow(silent = false) {
+  try {
+    const r = await call<{ sent: number; status: QueueStatus }>("manage/mail-queue/process", { method: "POST", body: "{}" });
+    renderQueue(r.status);
+    if (!silent) flash("ok", r.sent ? `${r.sent} e-mail(s) envoyé(s).` : "Aucun e-mail envoyé pour l'instant (rien à envoyer ou limite atteinte).");
+  } catch (e) {
+    if (!silent) flash("err", (e as Error).message);
+  }
+}
+
+async function retryMail(id?: string) {
+  try {
+    const r = await call<{ retried: number }>("manage/mail-queue/retry", { method: "POST", body: JSON.stringify(id ? { id } : {}) });
+    flash("ok", `${r.retried} e-mail(s) remis en file.`);
+    await processQueueNow(true);
+  } catch (e) {
+    flash("err", (e as Error).message);
+  }
+}
+
+$("#q-process").addEventListener("click", () => processQueueNow());
+$("#q-retry-all").addEventListener("click", () => retryMail());
+
+// Tant que l'admin est ouvert, la file avance toute seule (toutes les 45 s s'il reste des e-mails dus).
+let pumping = false;
+setInterval(async () => {
+  if (!me || pumping || document.hidden) return;
+  pumping = true;
+  try {
+    const q = await api<QueueStatus>("manage/mail-queue");
+    renderQueue(q);
+    const due = q.pending > 0 && !q.pausedUntil && (!q.nextAttemptAt || q.nextAttemptAt <= new Date().toISOString());
+    if (due) await processQueueNow(true);
+  } catch {
+    /* silencieux : la session a pu expirer */
+  } finally {
+    pumping = false;
+  }
+}, 45_000);
 
 // ---------------------------------------------------------------- démarrage
 

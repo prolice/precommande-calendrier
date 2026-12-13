@@ -16,16 +16,16 @@ import { config } from "../lib/config";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../lib/crypto";
 import { clientIp, handle, HttpError, json, readJson } from "../lib/http";
 import { clientMails } from "../lib/mail/templates";
+import { mailer, ThrottledError } from "../lib/mail/sender";
+import { clearQueue, dropPendingForRef, enqueue, processQueue, queueStatus, retryFailed } from "../lib/mailQueue";
 import {
   eraseOrder,
   getOrder,
   listOrders,
   saveOrder,
   toAdminView,
-  tokenOf,
   toMailOrder,
   totalActiveCalendars,
-  trySend,
 } from "../lib/orders";
 import { rateLimit } from "../lib/rateLimit";
 import { getSettings, ordersOpen, saveSettings, todayInBrussels } from "../lib/settings";
@@ -148,6 +148,7 @@ app.http("manageOrder", {
     if (req.method === "DELETE") {
       // Effacement demandé par le client par un autre canal (téléphone, accueil...).
       const result = await eraseOrder(order);
+      await dropPendingForRef(order.rowKey);
       await audit("order.erased", admin.rowKey, order.rowKey, `${result} (admin)`);
       return json({ ok: true, result });
     }
@@ -264,22 +265,72 @@ app.http("manageAnnounce", {
     const targets = (await listOrders()).filter((o) => o.status === "confirmed" && !o.anonymized);
 
     if (testOnly) {
-      // Aperçu envoyé à l'admin, avec les données de la première commande (ou un exemple).
+      // Aperçu envoyé directement à l'admin, avec les données de la première commande (ou un exemple).
       const sample = targets[0];
       const mo = sample
         ? { ...toMailOrder(sample), email: admin.rowKey }
         : { ref: "CAL-EXEMPLE", firstName: "Prénom", lastName: "Nom", email: admin.rowKey, quantity: 2 };
-      const mail = clientMails.announcement(mo, settings, "exemple-de-lien-non-valide", `[TEST] ${subject}`, message);
-      await trySend(ctx, mail);
-      return json({ ok: true, sent: 1, targets: targets.length });
+      try {
+        await mailer().send(clientMails.announcement(mo, settings, "exemple-de-lien-non-valide", `[TEST] ${subject}`, message));
+      } catch (e) {
+        if (e instanceof ThrottledError) {
+          throw new HttpError(429, `Limite d'envoi atteinte : réessayez dans ${e.retryAfterSeconds} secondes.`);
+        }
+        throw e;
+      }
+      return json({ ok: true, queued: 0, sentNow: 1, targets: targets.length });
     }
 
-    let sent = 0;
-    for (const o of targets) {
-      if (await trySend(ctx, clientMails.announcement(toMailOrder(o), settings, tokenOf(o), subject, message))) sent++;
-    }
-    await audit("orders.price_announced", admin.rowKey, undefined, `sent=${sent}/${targets.length}`);
-    return json({ ok: true, sent, targets: targets.length });
+    // Mise en file (envoi étalé, relances automatiques), puis premier lot immédiat.
+    const batch = new Date().toISOString();
+    await enqueue(
+      targets.map((o) => ({
+        kind: "client.announcement" as const,
+        to: o.email,
+        ref: o.rowKey,
+        payload: { subject, message },
+        priority: 1 as const,
+        batch,
+      })),
+    );
+    const r = await processQueue(ctx, 20_000);
+    await audit("orders.price_announced", admin.rowKey, undefined, `queued=${targets.length}, sentNow=${r.sent.length}`);
+    return json({ ok: true, queued: targets.length, sentNow: r.sent.length, throttledUntil: r.throttledUntil, targets: targets.length });
+  }),
+});
+
+// File d'envoi : état, traitement, relance des échecs.
+app.http("manageMailQueue", {
+  route: "manage/mail-queue",
+  methods: ["GET"],
+  authLevel: "anonymous",
+  handler: handle(async (req) => {
+    await requireAdmin(req);
+    return json(await queueStatus());
+  }),
+});
+
+app.http("manageMailQueueProcess", {
+  route: "manage/mail-queue/process",
+  methods: ["POST"],
+  authLevel: "anonymous",
+  handler: handle(async (req, ctx) => {
+    await requireAdmin(req);
+    const r = await processQueue(ctx, 20_000);
+    return json({ ok: true, sent: r.sent.length, failed: r.failed, throttledUntil: r.throttledUntil, status: await queueStatus() });
+  }),
+});
+
+app.http("manageMailQueueRetry", {
+  route: "manage/mail-queue/retry",
+  methods: ["POST"],
+  authLevel: "anonymous",
+  handler: handle(async (req) => {
+    const admin = await requireAdmin(req);
+    const { id } = await readJson(req, z.object({ id: z.string().max(100).optional() }));
+    const n = await retryFailed(id);
+    await audit("order.admin_updated", admin.rowKey, undefined, `mail retry ${n}`);
+    return json({ ok: true, retried: n });
   }),
 });
 
@@ -297,6 +348,7 @@ app.http("managePurge", {
       await t.deleteEntity(o.partitionKey, o.rowKey);
       count++;
     }
+    await clearQueue();
     await audit("orders.purged", admin.rowKey, undefined, `count=${count}`);
     return json({ ok: true, count });
   }),

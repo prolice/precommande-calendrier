@@ -10,20 +10,38 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <div class="topbar">★ Closière du Cornet · Villers-la-Ville ★</div>
+    <div class="topbar">★ Calendrier 2027 ★</div>
+
+    <div class="brand container">
+      <a href="https://www.emeis.be/fr/nos-maisons-repos/wallonie/brabant-wallon/villers-ville/maison-de-repos-villers-la-ville-closiere-cornet" target="_blank" rel="noopener" class="brand-logo">
+        <img src="/images/emeis-logo.png" alt="emeis" width="360" height="260" />
+      </a>
+      <div class="brand-name">
+        <strong>Closière du Cornet</strong>
+        <span>Maison de repos · Villers-la-Ville</span>
+      </div>
+    </div>
 
     <header class="hero container">
       <div class="kicker">Calendrier 2027</div>
       <h1>Nos résidents font leur cinéma</h1>
       <p class="lead">
         Des affiches de films mythiques rejouées par les résidents et l'équipe de la Closière du Cornet, de février à décembre 2027.
-        Précommandez dès maintenant votre exemplaire&nbsp;!
       </p>
+      <div class="cta-block" data-when-open>
+        <a href="#precommande" class="btn cta js-to-form">Je précommande mon calendrier <span aria-hidden="true">↓</span></a>
+        <p class="cta-sub" id="hero-price">Retrait et paiement sur place</p>
+      </div>
+      <p class="cta-sub hidden" data-when-closed>Les précommandes sont clôturées. Merci pour votre intérêt&nbsp;!</p>
       <div class="stars" aria-hidden="true">★ ★ ★</div>
     </header>
 
     <main class="container">
       <section class="gallery" aria-label="Aperçu du calendrier" id="gallery"></section>
+
+      <div class="cta-block" data-when-open style="text-align:center;margin:-8px 0 40px">
+        <a href="#precommande" class="btn cta js-to-form">Envie de l'accrocher chez vous&nbsp;? Je précommande <span aria-hidden="true">↓</span></a>
+      </div>
 
       <div class="grid-2">
         <aside>
@@ -41,7 +59,7 @@
           </p>
         </aside>
 
-        <section class="card" aria-labelledby="form-title">
+        <section class="card order-card" id="precommande" aria-labelledby="form-title">
           <h2 id="form-title">Je précommande</h2>
           <div id="form-notice" class="notice" aria-live="polite"></div>
 
@@ -126,6 +144,10 @@
         </section>
       </div>
     </main>
+
+    <div class="sticky-cta" id="sticky-cta" hidden>
+      <a href="#precommande" class="btn cta block js-to-form">Je précommande mon calendrier <span aria-hidden="true">↓</span></a>
+    </div>
 
     <footer class="site container">
       <a href="https://www.emeis.be/fr/nos-maisons-repos/wallonie/brabant-wallon/villers-ville/maison-de-repos-villers-la-ville-closiere-cornet" target="_blank" rel="noopener">Site de la Closière du Cornet</a>

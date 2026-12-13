@@ -1,7 +1,9 @@
 import { app, type HttpRequest } from "@azure/functions";
+import { z } from "zod";
 import { audit } from "../lib/audit";
+import { safeEqual } from "../lib/crypto";
 import { clientIp, handle, HttpError, json, readJson } from "../lib/http";
-import { adminMails, clientMails } from "../lib/mail/templates";
+import { adminNotifications, dropPendingForRef, processQueue, sendNow } from "../lib/mailQueue";
 import {
   applyUpdate,
   assertEditable,
@@ -10,18 +12,13 @@ import {
   findActiveByEmail,
   findByToken,
   listOrders,
-  notifyAdmins,
   saveOrder,
   toClientView,
-  tokenOf,
-  toMailOrder,
   totalActiveCalendars,
-  trySend,
 } from "../lib/orders";
 import { rateLimit } from "../lib/rateLimit";
 import { getSettings, ordersOpen, publicSettings } from "../lib/settings";
 import { createOrderSchema, resendLinkSchema, updateOrderSchema } from "../lib/validation";
-import { z } from "zod";
 
 const orderToken = (req: HttpRequest) => req.headers.get("x-order-token");
 
@@ -52,14 +49,16 @@ app.http("orderCreate", {
     }
 
     const { order, token } = await createOrder(input);
-    await audit("order.created", "client", order.rowKey, `qty=${order.quantity}`);
+    const ref = order.rowKey;
+    await audit("order.created", "client", ref, `qty=${order.quantity}`);
 
-    const mo = toMailOrder(order);
-    const mailSent = await trySend(ctx, clientMails.created(mo, settings, token));
     const total = totalActiveCalendars(await listOrders());
-    await notifyAdmins(ctx, (to, s) => adminMails.created(to, mo, s, total), settings);
+    const mailSent = await sendNow(ctx, [
+      { kind: "client.created", to: order.email, ref },
+      ...(await adminNotifications("admin.created", ref, { total })),
+    ]);
 
-    return json({ ok: true, ref: order.rowKey, token, mailSent }, 201);
+    return json({ ok: true, ref, token, mailSent }, 201);
   }),
 });
 
@@ -78,11 +77,9 @@ app.http("orderResendLink", {
     if (input.website) return answer;
     await rateLimit("resend-email", input.email, 3, 3600);
 
-    const settings = await getSettings();
-    for (const order of await findActiveByEmail(input.email)) {
-      await trySend(ctx, clientMails.linkResent(toMailOrder(order), settings, tokenOf(order)));
-      await audit("order.link_resent", "client", order.rowKey);
-    }
+    const orders = await findActiveByEmail(input.email);
+    await sendNow(ctx, orders.map((o) => ({ kind: "client.linkResent" as const, to: o.email, ref: o.rowKey })));
+    for (const o of orders) await audit("order.link_resent", "client", o.rowKey);
     // Réponse identique que l'adresse soit connue ou non.
     return answer;
   }),
@@ -118,10 +115,10 @@ app.http("orderMe", {
     const saved = await saveOrder(order);
     await audit("order.updated", "client", saved.rowKey, `qty=${previousQuantity}->${saved.quantity}`);
 
-    const mo = toMailOrder(saved);
-    await trySend(ctx, clientMails.updated(mo, settings, orderToken(req)!));
-    await notifyAdmins(ctx, (to, s) => adminMails.updated(to, mo, s, previousQuantity), settings);
-
+    await sendNow(ctx, [
+      { kind: "client.updated", to: saved.email, ref: saved.rowKey },
+      ...(await adminNotifications("admin.updated", saved.rowKey, { previousQuantity })),
+    ]);
     return json({ ok: true, order: toClientView(saved) });
   }),
 });
@@ -134,17 +131,16 @@ app.http("orderCancel", {
   handler: handle(async (req, ctx) => {
     const order = await findByToken(orderToken(req));
     if (order.status !== "confirmed") throw new HttpError(409, "Cette précommande ne peut plus être annulée en ligne.");
-    const settings = await getSettings();
 
     order.status = "cancelled";
     order.cancelledAt = new Date().toISOString();
     const saved = await saveOrder(order);
     await audit("order.cancelled", "client", saved.rowKey);
 
-    const mo = toMailOrder(saved);
-    await trySend(ctx, clientMails.cancelled(mo, settings, orderToken(req)!));
-    await notifyAdmins(ctx, (to, s) => adminMails.cancelled(to, mo, s), settings);
-
+    await sendNow(ctx, [
+      { kind: "client.cancelled", to: saved.email, ref: saved.rowKey },
+      ...(await adminNotifications("admin.cancelled", saved.rowKey)),
+    ]);
     return json({ ok: true, order: toClientView(saved) });
   }),
 });
@@ -157,16 +153,31 @@ app.http("orderErase", {
   handler: handle(async (req, ctx) => {
     await readJson(req, z.object({ confirm: z.literal(true) }));
     const order = await findByToken(orderToken(req));
-    const settings = await getSettings();
     const { email, firstName, rowKey: ref } = order;
 
     const result = await eraseOrder(order);
+    await dropPendingForRef(ref);
     await audit("order.erased", "client", ref, result);
 
-    // Dernier e-mail envoyé à cette adresse, qui n'est plus conservée nulle part ensuite.
-    await trySend(ctx, clientMails.erased({ email, firstName, ref }));
-    await notifyAdmins(ctx, (to, s) => adminMails.erased(to, ref, s), settings);
-
+    // Dernier e-mail à cette adresse : elle n'est conservée que le temps de l'envoi.
+    await sendNow(ctx, [
+      { kind: "client.erased", to: email, ref, payload: { firstName } },
+      ...(await adminNotifications("admin.erased", ref)),
+    ]);
     return json({ ok: true });
+  }),
+});
+
+// POST /api/queue/process — relance périodique de la file d'e-mails (GitHub Actions, clé secrète)
+app.http("queueProcess", {
+  route: "queue/process",
+  methods: ["POST"],
+  authLevel: "anonymous",
+  handler: handle(async (req, ctx) => {
+    const key = process.env.QUEUE_KEY;
+    const given = req.headers.get("x-queue-key") ?? "";
+    if (!key || !safeEqual(given, key)) throw new HttpError(404, "Introuvable.");
+    const r = await processQueue(ctx, 25_000);
+    return json({ ok: true, sent: r.sent.length, failed: r.failed, throttledUntil: r.throttledUntil });
   }),
 });

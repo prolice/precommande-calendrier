@@ -53,6 +53,7 @@
           <div id="purge-banner" class="notice err hidden">
             La date de purge des données est dépassée. Exportez ce dont vous avez besoin puis purgez les données (onglet Paramètres).
           </div>
+          <div id="queue-indicator" class="notice hidden"></div>
           <div class="stats">
             <div class="stat"><span id="s-calendars">–</span>calendriers précommandés</div>
             <div class="stat"><span id="s-orders">–</span>commandes actives</div>
@@ -99,11 +100,39 @@
                 <label for="a-message">Message</label>
                 <textarea id="a-message" name="message" rows="7" maxlength="3000">Grâce à vos nombreuses précommandes, le prix définitif du calendrier est fixé. Vous trouverez ci-dessous le récapitulatif de votre commande et le montant à payer sur place lors du retrait.</textarea>
               </div>
+              <p class="hint" style="color:var(--muted);font-size:14px">
+                Les envois sont étalés pour respecter les limites d'Azure : en cas de refus, ils reprennent automatiquement
+                (tant que cette page est ouverte, et toutes les heures sinon). Le suivi s'affiche ci-dessous.
+              </p>
               <div class="actions">
                 <button type="button" class="btn secondary" id="announce-test">M'envoyer un test</button>
                 <button type="submit" class="btn" id="announce-send">Envoyer à tous les clients</button>
               </div>
             </form>
+          </div>
+
+          <div class="card" style="max-width:760px;margin-top:20px" id="queue-card">
+            <h2>File d'envoi des e-mails</h2>
+            <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+              <div class="stat"><span id="q-pending">–</span>en attente</div>
+              <div class="stat"><span id="q-sent">–</span>envoyés</div>
+              <div class="stat"><span id="q-failed">–</span>en échec</div>
+            </div>
+            <p id="q-info" style="color:var(--muted)"></p>
+            <div id="q-batches"></div>
+            <div id="q-failures" class="hidden">
+              <h3 style="margin-top:16px">E-mails en échec</h3>
+              <div class="table-wrap">
+                <table class="data" style="min-width:600px">
+                  <thead><tr><th>Réf.</th><th>Type</th><th>Destinataire</th><th>Erreur</th><th></th></tr></thead>
+                  <tbody id="q-failures-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button type="button" class="btn secondary small" id="q-process">Envoyer maintenant</button>
+              <button type="button" class="btn secondary small hidden" id="q-retry-all">Relancer tous les échecs</button>
+            </div>
           </div>
         </section>
 

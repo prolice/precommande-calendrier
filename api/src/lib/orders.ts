@@ -1,12 +1,7 @@
-import type { InvocationContext } from "@azure/functions";
 import { config } from "./config";
 import { decryptToken, encryptToken, generateRef, generateToken, hashToken } from "./crypto";
 import { HttpError } from "./http";
-import { listNotifiedAdmins } from "./admins";
-import type { Mail } from "./mail/sender";
-import { mailer } from "./mail/sender";
 import type { MailOrder } from "./mail/templates";
-import type { Settings } from "./settings";
 import { odata, table, TABLES } from "./storage";
 import type { CreateOrderInput, UpdateOrderInput } from "./validation";
 
@@ -208,26 +203,4 @@ export async function eraseOrder(order: OrderEntity): Promise<"deleted" | "anony
   };
   await saveOrder({ ...anon, etag: undefined });
   return "anonymized";
-}
-
-// ---------------------------------------------------------------- envoi d'e-mails
-
-/** Envoie un e-mail sans faire échouer l'action en cas de problème d'envoi. */
-export async function trySend(ctx: InvocationContext, mail: Mail): Promise<boolean> {
-  try {
-    await mailer().send(mail);
-    return true;
-  } catch (e) {
-    ctx.error(`Échec d'envoi d'e-mail: ${(e as Error).message}`);
-    return false;
-  }
-}
-
-export async function notifyAdmins(
-  ctx: InvocationContext,
-  build: (to: string, s: Settings) => Mail,
-  settings: Settings,
-) {
-  const admins = await listNotifiedAdmins();
-  await Promise.all(admins.map((a) => trySend(ctx, build(a.rowKey, settings))));
 }

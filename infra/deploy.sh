@@ -62,6 +62,16 @@ else
   echo "  nouveau secret généré"
 fi
 
+echo "› QUEUE_KEY (clé de la tâche planifiée d'envoi des e-mails)"
+NEW_QUEUE_KEY=""
+if azq staticwebapp appsettings list -n "$SWA" -g "$RESOURCE_GROUP" --query "keys(properties)" -o tsv 2>/dev/null | grep -qx "QUEUE_KEY"; then
+  echo "  clé existante conservée"
+else
+  NEW_QUEUE_KEY=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))")
+  SECRET_SETTING+=("QUEUE_KEY=$NEW_QUEUE_KEY")
+  echo "  nouvelle clé générée"
+fi
+
 echo "› Paramètres de l'application (fusionnés avec l'existant)"
 az staticwebapp appsettings set -n "$SWA" -g "$RESOURCE_GROUP" -o none --setting-names \
   "STORAGE_CONNECTION_STRING=$STORAGE_CS" \
@@ -73,6 +83,12 @@ az staticwebapp appsettings set -n "$SWA" -g "$RESOURCE_GROUP" -o none --setting
   "${SECRET_SETTING[@]}"
 
 if [[ -n "${GITHUB_REPO:-}" ]]; then
+  echo "› Variable GitHub SITE_URL et secret QUEUE_KEY"
+  gh variable set SITE_URL --repo "$GITHUB_REPO" --body "$SITE_URL"
+  if [[ -n "$NEW_QUEUE_KEY" ]]; then
+    printf '%s' "$NEW_QUEUE_KEY" | gh secret set QUEUE_KEY --repo "$GITHUB_REPO"
+  fi
+
   echo "› Jeton de déploiement → secret GitHub AZURE_STATIC_WEB_APPS_API_TOKEN ($GITHUB_REPO)"
   azq staticwebapp secrets list -n "$SWA" -g "$RESOURCE_GROUP" --query properties.apiKey -o tsv \
     | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN --repo "$GITHUB_REPO"

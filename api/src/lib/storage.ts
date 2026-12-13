@@ -7,6 +7,7 @@ export const TABLES = {
   settings: "Settings",
   audit: "Audit",
   rateLimits: "RateLimits",
+  mailQueue: "MailQueue",
 } as const;
 
 type TableName = (typeof TABLES)[keyof typeof TABLES];

@@ -11,7 +11,10 @@
     "MAIL_FROM": "DoNotReply@example.com",
     "ACS_CONNECTION_STRING": "",
     "CAMPAIGN": "2027",
-    "RATE_LIMIT_MULTIPLIER": "20"
+    "RATE_LIMIT_MULTIPLIER": "20",
+    "MAIL_SIMULATE_RATE_LIMIT": "0",
+    "QUEUE_KEY": "local-queue-key",
+    "MAIL_MIN_INTERVAL_MS": "200"
   },
   "Host": {
     "CORS": "*"
