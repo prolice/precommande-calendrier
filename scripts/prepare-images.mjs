@@ -15,6 +15,7 @@ const out = path.join(root, "app", "public", "images");
 
 /** [fichier source, nom de sortie] — seuls ces visuels sont publiés sur le site. */
 export const IMAGES = [
+  ["janvier2027-LeParrain.jpeg", "01-janvier"],
   ["WhatsApp Image 2026-12-11 at 07.56.02.jpeg", "02-fevrier"],
   ["WhatsApp Image 2026-12-11 at 07.56.02 (1).jpeg", "03-mars"],
   ["WhatsApp Image 2026-12-11 at 07.56.02 (2).jpeg", "04-avril"],
@@ -26,7 +27,6 @@ export const IMAGES = [
   ["WhatsApp Image 2026-12-11 at 07.56.03 (3).jpeg", "10-octobre"],
   ["WhatsApp Image 2026-12-11 at 07.56.03 (4).jpeg", "11-novembre"],
   ["WhatsApp Image 2026-12-11 at 07.56.03 (5).jpeg", "12-decembre"],
-  ["WhatsApp Image 2026-12-11 at 07.58.22.jpeg", "coulisses"],
 ];
 
 await mkdir(out, { recursive: true });

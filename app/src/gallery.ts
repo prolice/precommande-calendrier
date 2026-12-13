@@ -1,5 +1,6 @@
 /** Aperçus publiés (générés par `npm run images` dans public/images). */
 export const GALLERY: { src: string; alt: string; caption: string }[] = [
+  { src: "/images/01-janvier.webp", caption: "Janvier – Le Parrain", alt: "Janvier 2027 : un résident en smoking tenant un chat roux, affiche du Parrain" },
   { src: "/images/02-fevrier.webp", caption: "Février – Le Bon, la Brute et le Truand", alt: "Février 2027 : trois résidents en cow-boys sur l'affiche du film Le Bon, la Brute et le Truand" },
   { src: "/images/03-mars.webp", caption: "Mars – Les Demoiselles de Rochefort", alt: "Mars 2027 : deux résidentes en robes et chapeaux colorés, affiche des Demoiselles de Rochefort" },
   { src: "/images/04-avril.webp", caption: "Avril – Sister Act", alt: "Avril 2027 : une résidente en religieuse, affiche de Sister Act" },
@@ -11,5 +12,4 @@ export const GALLERY: { src: string; alt: string; caption: string }[] = [
   { src: "/images/10-octobre.webp", caption: "Octobre – Dirty Dancing", alt: "Octobre 2027 : un couple de résidents, affiche de Dirty Dancing" },
   { src: "/images/11-novembre.webp", caption: "Novembre – Mary Poppins", alt: "Novembre 2027 : une résidente avec parapluie et sac, affiche de Mary Poppins" },
   { src: "/images/12-decembre.webp", caption: "Décembre – 7 ans de réflexion", alt: "Décembre 2027 : une résidente en robe blanche, affiche de 7 ans de réflexion" },
-  { src: "/images/coulisses.webp", caption: "Les coulisses du tournage", alt: "Planche de photos façon pellicule montrant les coulisses des séances photo avec les résidents" },
 ];
